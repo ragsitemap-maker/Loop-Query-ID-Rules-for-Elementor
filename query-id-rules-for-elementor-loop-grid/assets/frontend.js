@@ -179,6 +179,7 @@
 		retryInFlight = false;
 		retryAttempts = 0;
 		retryStartedAt = 0;
+		window.ELGQR_TABS_READY = true;
 	}
 
 	function runReconciliationAttempt() {
@@ -245,6 +246,7 @@
 		}
 
 		if ( ! config || ! Array.isArray( config.records ) ) {
+			window.ELGQR_TABS_READY = true;
 			return;
 		}
 

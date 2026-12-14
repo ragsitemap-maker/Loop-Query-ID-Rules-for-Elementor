@@ -1,3 +1,64 @@
 .elgqr-hidden-on-empty {
 	display: none !important;
 }
+
+.elgqr-deferred[data-elgqr-state="pending"] > * {
+	visibility: hidden;
+}
+
+.elgqr-deferred > .e-load-more-spinner {
+	display: none;
+	margin-block-start: var(--load-more—spacing, 30px);
+	color: var(--load-more-spinner-color, currentColor);
+}
+
+.elgqr-deferred[data-elgqr-state="loading"] > .e-load-more-spinner {
+	display: flex;
+}
+
+.elgqr-deferred[data-elgqr-state="loading"] > [role="status"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.elgqr-deferred[data-elgqr-state="loading"] > .elgqr-load {
+	display: none;
+}
+
+.elgqr-deferred .elgqr-spinner-icon {
+	display: inline-flex;
+	margin-inline: auto;
+}
+
+.elgqr-deferred .elgqr-spinner-fallback {
+	width: 1.5em;
+	height: 1.5em;
+	box-sizing: border-box;
+	border: 0.15em solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: elgqr-spinner-rotate 1s linear infinite;
+}
+
+@keyframes elgqr-spinner-rotate {
+	to { transform: rotate(360deg); }
+}
+
+.elgqr-deferred .elgqr-spinner-icon svg {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.elgqr-deferred .elgqr-spinner-icon {
+		animation: none;
+	}
+}

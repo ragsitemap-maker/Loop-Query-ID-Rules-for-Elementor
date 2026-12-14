@@ -37,7 +37,7 @@ class Query_Applier {
 	}
 
 	public function apply( $query, $widget, array $rule, $is_composition_child = false ) {
-		if ( ! $query instanceof \WP_Query || ! $this->is_loop_grid( $widget ) ) {
+		if ( ! $query instanceof \WP_Query || ! $this->is_supported_loop( $widget ) ) {
 			return;
 		}
 
@@ -337,7 +337,7 @@ class Query_Applier {
 		$args = $this->canonical_child_query_args( $base_args );
 		$cache_key = md5(
 			(int) $child_rule['id'] . '|'
-			. $this->context_resolver->current_post_id( $widget ) . '|'
+			. $this->context_resolver->cache_context_key( $widget ) . '|'
 			. maybe_serialize( $args )
 		);
 
@@ -406,10 +406,10 @@ class Query_Applier {
 		return $base_args;
 	}
 
-	private function is_loop_grid( $widget ) {
+	private function is_supported_loop( $widget ) {
 		return is_object( $widget )
 			&& method_exists( $widget, 'get_name' )
-			&& 'loop-grid' === $widget->get_name();
+			&& in_array( $widget->get_name(), array( 'loop-grid', 'loop-carousel' ), true );
 	}
 
 	private function apply_tax_filters( \WP_Query $query, array $rule ) {
@@ -610,6 +610,7 @@ class Query_Applier {
 				'elgqr_sort_missing' => array(
 					'key'     => $key,
 					'compare' => 'NOT EXISTS',
+					'type'    => $type,
 				),
 			);
 		}
@@ -632,7 +633,7 @@ class Query_Applier {
 		$query->set(
 			'orderby',
 			array(
-				'elgqr_sort_value' => $order,
+				'elgqr_sort_missing' => $order,
 				$fallback          => 'DESC',
 			)
 		);
@@ -654,11 +655,13 @@ class Query_Applier {
 			}
 
 			$meta_clauses = $current_query->meta_query->get_clauses();
-			if ( empty( $meta_clauses['elgqr_sort_value']['alias'] ) ) {
+			if ( empty( $meta_clauses['elgqr_sort_missing']['alias'] ) ) {
 				return $clauses;
 			}
 
-			$alias = preg_replace( '/[^a-zA-Z0-9_]/', '', $meta_clauses['elgqr_sort_value']['alias'] );
+			// NOT EXISTS has a key-restricted LEFT JOIN. The EXISTS join may
+			// contain unrelated metadata for posts without the sorting field.
+			$alias = preg_replace( '/[^a-zA-Z0-9_]/', '', $meta_clauses['elgqr_sort_missing']['alias'] );
 			if ( ! $alias ) {
 				return $clauses;
 			}

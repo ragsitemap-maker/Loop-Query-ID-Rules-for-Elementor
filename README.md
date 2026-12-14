@@ -1,23 +1,29 @@
-# Query ID Rules for Elementor Loop Grid
+# Loop Query ID Rules for Elementor
 
 **English** | [Traditional Chinese](README.zh-TW.md)
 
-Query ID Rules for Elementor Loop Grid is a WordPress plugin for creating and
+**[Download the WordPress plugin · 0.6.6 ZIP](https://github.com/ragsitemap-maker/Loop-Query-ID-Rules-for-Elementor/releases/download/v0.6.6/loop-query-id-rules-for-elementor-0.6.6.zip)**  ·  [Release notes](https://github.com/ragsitemap-maker/Loop-Query-ID-Rules-for-Elementor/releases/tag/v0.6.6)
+
+WordPress 6.0+  ·  PHP 7.4+
+
+Keep the existing installation folder on upgrade · `query-id-rules-for-elementor-loop-grid/`
+
+Loop Query ID Rules for Elementor is a WordPress plugin for creating and
 reusing server-side Elementor Query ID rules without maintaining custom PHP
-snippets for every Loop Grid.
+snippets for every Loop Grid or Loop Carousel.
 
 Each published rule registers one Elementor Query ID. The rule can narrow the
-existing Loop Grid query with taxonomy and ACF/custom-field conditions, combine
+existing Loop Grid or Loop Carousel query with taxonomy and ACF/custom-field conditions, combine
 other rules, apply custom-field sorting, preserve the current Polylang language,
 and control what happens when the final result is empty.
 
-This repository publishes the plugin source, contract tests, documentation, and
+This repository publishes the plugin source, documentation, and
 installable release packages. It is not affiliated with or endorsed by
 Elementor Ltd.
 
 ## What the Plugin Does
 
-- Creates reusable Query IDs from **Tools → Query ID Rules**.
+- Creates reusable Query IDs from **Tools → Loop Query ID**.
 - Filters one or more post types by taxonomy Term IDs.
 - Supports `IN`, `AND`, and `NOT IN` taxonomy operators.
 - Filters by fixed post-meta values or values read from the current page or
@@ -30,15 +36,15 @@ Elementor Ltd.
   them.
 - Optionally maps configured taxonomy terms to the current Polylang language.
 - Hides the containing Nested Tabs button, or another CSS target, when the
-  completed initial Loop Grid query is empty.
+  completed initial Loop Grid or Loop Carousel query is empty.
 
-Only Elementor widgets whose internal name is `loop-grid` are modified.
+Supported queries are post queries in the legacy Loop Grid and Loop Carousel widgets (`loop-grid` and `loop-carousel`). Atomic Collection Loop and term-listing sources are not supported. Related-source fallback queries retain the configured rule and sorting.
 
 ## What It Does Not Do
 
 - It does not add a visitor-facing filter widget, dropdown, checkbox list, or
   AJAX filtering interface.
-- It does not replace Elementor's normal Loop Grid query controls.
+- It does not replace Elementor's normal Loop Grid or Loop Carousel query controls.
 - It does not translate arbitrary ACF text values.
 - It does not monitor later AJAX filter, load-more, or pagination transitions
   for empty-result visibility.
@@ -48,30 +54,30 @@ Only Elementor widgets whose internal name is `loop-grid` are modified.
 
 - WordPress 6.0 or later
 - PHP 7.4 or later
-- Elementor Pro with the Loop Grid widget
+- Elementor Pro with the Loop Grid or Loop Carousel widget
 - ACF is optional
 - Polylang is optional
 
 Rules can still be configured while Elementor Pro is inactive, but they are
-only applied when Elementor Pro runs the matching Loop Grid Query ID.
+only applied when Elementor Pro runs the matching Loop Grid or Loop Carousel Query ID.
 
 ## Installation
 
 1. Download the latest installable ZIP from
-   [GitHub Releases](https://github.com/ragsitemap-maker/Query-ID-Rules-for-Elementor-Loop-Grid/releases).
+   [GitHub Releases](https://github.com/ragsitemap-maker/Loop-Query-ID-Rules-for-Elementor/releases).
 2. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**.
-3. Upload the ZIP and activate **Query ID Rules for Elementor Loop Grid**.
-4. Open **Tools → Query ID Rules**.
+3. Upload the ZIP and activate **Loop Query ID Rules for Elementor**.
+4. Open **Tools → Loop Query ID**.
 
 ## Quick Start
 
-1. Choose **Tools → Query ID Rules → Add Query ID Rule**.
+1. Choose **Tools → Loop Query ID → Add Query ID Rule**.
 2. Give the rule a descriptive title.
 3. Generate or enter a Query ID.
 4. Add the required taxonomy and/or ACF/custom-field conditions.
 5. Optionally configure rule composition, sorting, or empty-result visibility.
 6. Enable and publish the rule.
-7. Copy its Query ID into **Elementor Loop Grid → Query → Query ID**.
+7. Copy its Query ID into **Elementor Loop Grid or Loop Carousel → Query → Query ID**.
 
 ## Rule Composition
 
@@ -86,14 +92,14 @@ and `TAB_B` in its composition panel. The parent rule owns final sorting.
 
 Taxonomy-only and meta-only branches are compiled into their corresponding
 WordPress query structures. Mixed taxonomy-plus-meta branches use an ID-union
-fallback with request-scoped caching.
+fallback with request-scoped caching isolated by REST context segment and current post/term. Nested REST callbacks restore the outer context on return.
 
 ## Empty Results
 
 Empty-result visibility is enabled by default for new rules. Leave the CSS
 selector empty to hide the Elementor Nested Tabs button whose panel contains the
-empty Loop Grid, or enter a selector to hide another target. This consumes
-Elementor's completed initial query and does not rerun it. Version 0.5.5 waits
+empty Loop Grid or Loop Carousel, or enter a selector to hide another target. This consumes
+the final query after the initial widget render, including Related fallback, and does not rerun it. Intermediate and helper queries do not change visibility. It waits
 briefly for an affected Nested Tabs group to initialize, then activates the
 available button with the highest exact WordPress query-result total even when
 the current button is non-empty. Ties use the first button in DOM order.
@@ -109,33 +115,21 @@ translate configured taxonomy Term IDs to the current language. Store canonical
 or default-language Term IDs in rules. Non-translated post types and taxonomies
 are left unchanged.
 
-## Repository Layout
+## On-demand Nested Tabs (0.6.6)
 
-- `query-id-rules-for-elementor-loop-grid/` — WordPress plugin source and contract tests
-- `README.md` — English project documentation
-- `README.zh-TW.md` — Traditional Chinese project documentation
-- `LICENSE` — GNU General Public License v2
+Supported Nested Tabs load inactive Loop cards on demand automatically. No per-rule checkbox, global switch or bulk edit is required, including for existing or newly added Query IDs. Old on-demand flags from 0.6.0/0.6.1 no longer control this behavior; existing rule metadata is not bulk rewritten. Each panel must have one direct post Loop; all use the same widget type and Loop Item template, with enabled Query ID rules and automatic empty-result visibility. Mixed or unknown layouts, Avoid Duplicates, alternate templates, dynamic query settings, admin, editor, preview (including TranslatePress), REST and AJAX retain native rendering. Normal signed-in frontend visits are included.
 
-GitHub release ZIP files contain only the production plugin files; tests and
-repository documentation are excluded from the installable package.
+Native initial queries still establish real empty results and exact totals; the native first and selected panels render immediately; other hidden card PHP rendering is deferred. Groups with no deferred panels keep native document caching and do not load the lazy script. Groups with empty results keep largest-total selection; other groups keep the native first tab. Loading follows the current page URL to preserve page/archive/language and access context, so other page regions still run. There is no zero-query or fixed-speed claim.
 
-## Development Validation
+Card widgets supported: Heading, Text Editor, Button, Image, Icon, Divider and Spacer in containers. Text Editor scripts/shortcodes, third-party and nested Loop widgets retain native rendering. All groups share one complete-page request, with explicit retry/full-page fallback and native Elementor initialization. Disabling restores native output without changing saved cache settings. Empty visibility does not track later filter/pagination transitions.
 
-The contract fixtures can be run from the repository root:
+Cached pages may use combined or differently versioned document scripts. Those URL differences do not reject a supported Loop response. Fetched document scripts are never imported or executed, and scripts inside the target Loop remain rejected.
 
-```bash
-php query-id-rules-for-elementor-loop-grid/tests/rule-repository-defaults-contract.php
-php query-id-rules-for-elementor-loop-grid/tests/context-resolver-cache-contract.php
-php query-id-rules-for-elementor-loop-grid/tests/query-applier-taxonomy-contract.php
-php query-id-rules-for-elementor-loop-grid/tests/empty-result-visibility-contract.php
-node query-id-rules-for-elementor-loop-grid/tests/frontend-empty-result-contract.js
-```
+The first tab load shows only an animation, following that Loop's Elementor spinner icon, color and responsive spacing for Load More or Infinite Scroll. Without a native icon, including numbered pagination and Carousel, it uses a CSS ring. Loading status remains available to screen readers; error/retry and the complete-page fallback remain visible when needed. Elementor owns subsequent pagination and its loader; saved spinner settings are unchanged.
 
-The performance fixture accepts a scenario and grid count:
+Previously loaded panels display immediately without another request or loader. Selecting a Tab shares the background request, while its indicator waits 150ms before appearing; content ready sooner is inserted without a loader flash. This does not delay the request or content and does not assume a server cache file is already available in the browser.
 
-```bash
-php query-id-rules-for-elementor-loop-grid/tests/performance-benchmark.php simple 26
-```
+After the initial panel is painted, one background GET prepares the complete native page at the same URL. All groups share that response; selecting another Tab imports its prepared Loop without another page request. Existing loaded DOM and native Load More remain intact. Incomplete responses are excluded from page caching; complete responses use WP Fastest Cache's existing storage, visitor exclusions and invalidation. Its native preloader also receives complete pages. No new cache, queue or setting is added. Signed-in HTML is not shared between users. The cold visit still pays for initial rendering plus a complete background render; this does not promise a shorter time until every Tab is ready. Existing query-string, mobile and other cache exclusions still apply.
 
 ## License
 

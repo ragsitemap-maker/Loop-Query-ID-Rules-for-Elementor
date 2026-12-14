@@ -48,6 +48,7 @@ final class Plugin {
 
 		$this->context_resolver->register_rest_tracking();
 		$this->empty_result_visibility->register();
+		( new Tabs_On_Demand( $this->repository, $this->empty_result_visibility ) )->register();
 
 		if ( is_admin() ) {
 			( new Admin( $this->repository ) )->register();
@@ -65,7 +66,7 @@ final class Plugin {
 		}
 
 		echo '<div class="notice notice-warning"><p>';
-		echo esc_html__( 'Query ID Rules for Elementor Loop Grid requires Elementor Pro Loop Grid to apply its rules. Rules can still be configured while Elementor Pro is inactive.', 'query-id-rules-for-elementor-loop-grid' );
+		echo esc_html__( 'Loop Query ID Rules for Elementor requires Elementor Pro Loop Grid or Loop Carousel to apply its rules. Rules can still be configured while Elementor Pro is inactive.', 'query-id-rules-for-elementor-loop-grid' );
 		echo '</p></div>';
 	}
 }

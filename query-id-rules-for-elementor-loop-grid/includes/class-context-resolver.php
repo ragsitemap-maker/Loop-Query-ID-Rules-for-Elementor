@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Context_Resolver {
 	private $rest_post_id = 0;
 
+	private $rest_post_stack = array();
+
 	private $value_cache = array();
 
 	private $context_segment = 0;
@@ -20,18 +22,17 @@ class Context_Resolver {
 
 	public function capture_rest_context( $response, $handler, $request ) {
 		if ( $request instanceof \WP_REST_Request ) {
-			$post_id = absint( $request->get_param( 'post_id' ) );
-			if ( $post_id ) {
-				$this->reset_value_cache();
-				$this->rest_post_id = $post_id;
-			}
+			$this->rest_post_stack[] = $this->rest_post_id;
+			$post_id = $request->get_param( 'post_id' );
+			$this->rest_post_id = is_scalar( $post_id ) ? absint( $post_id ) : 0;
+			$this->reset_value_cache();
 		}
 
 		return $response;
 	}
 
 	public function clear_rest_context( $response ) {
-		$this->rest_post_id = 0;
+		$this->rest_post_id = $this->rest_post_stack ? array_pop( $this->rest_post_stack ) : 0;
 		$this->reset_value_cache();
 		return $response;
 	}
@@ -136,6 +137,14 @@ class Context_Resolver {
 			: get_post_meta( $post_id, $source_key, true );
 
 		return $this->value_cache[ $cache_key ];
+	}
+
+	public function cache_context_key( $widget = null ) {
+		$term = $this->current_term();
+		return implode(
+			'|',
+			array( $this->context_segment, $this->current_post_id( $widget ), $term ? $term->taxonomy : '', $term ? (int) $term->term_id : 0 )
+		);
 	}
 
 	private function reset_value_cache() {

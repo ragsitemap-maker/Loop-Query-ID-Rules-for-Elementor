@@ -21,7 +21,7 @@ class Empty_Result_Visibility {
 
 	public function register() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'elementor/query/query_results', array( $this, 'capture_query_result' ), 20, 2 );
+		add_action( 'elementor/frontend/widget/after_render', array( $this, 'capture_widget_result' ), 20 );
 		add_action( 'wp_footer', array( $this, 'print_runtime_config' ), 5 );
 	}
 
@@ -39,12 +39,15 @@ class Empty_Result_Visibility {
 		wp_enqueue_style( 'elgqr-frontend' );
 	}
 
-	public function capture_query_result( $query, $widget ) {
-		if ( ! $query instanceof \WP_Query || ! $this->is_loop_grid( $widget ) ) {
+	public function capture_widget_result( $widget ) {
+		if ( ! $this->is_supported_loop( $widget ) || ! method_exists( $widget, 'get_query' ) || ! method_exists( $widget, 'get_id' ) ) {
 			return;
 		}
 
-		if ( ! method_exists( $widget, 'get_id' ) ) {
+		// Query-result events also include intermediate Related and filter-helper
+		// queries. Only the widget's final rendered query owns visibility state.
+		$query = $widget->get_query();
+		if ( ! $query instanceof \WP_Query ) {
 			return;
 		}
 
@@ -54,6 +57,7 @@ class Empty_Result_Visibility {
 			return;
 		}
 
+		$this->remove_widget_records( $widget_id );
 		$this->result_counts[ $widget_id ] = array(
 			'widgetId' => $widget_id,
 			'total'    => $this->normalize_result_total( $query ),
@@ -72,7 +76,6 @@ class Empty_Result_Visibility {
 		}
 
 		if ( ! empty( $query->posts ) ) {
-			$this->remove_widget_records( $widget_id );
 			return;
 		}
 
@@ -169,9 +172,9 @@ class Empty_Result_Visibility {
 		return $query->found_posts >= $post_count ? $query->found_posts : null;
 	}
 
-	private function is_loop_grid( $widget ) {
+	private function is_supported_loop( $widget ) {
 		return is_object( $widget )
 			&& method_exists( $widget, 'get_name' )
-			&& 'loop-grid' === $widget->get_name();
+			&& in_array( $widget->get_name(), array( 'loop-grid', 'loop-carousel' ), true );
 	}
 }

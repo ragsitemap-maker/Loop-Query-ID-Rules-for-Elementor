@@ -1,4 +1,53 @@
-Query ID Rules for Elementor Loop Grid — Changelog
+Loop Query ID Rules for Elementor — Changelog
+
+= 0.6.6 =
+* Prepare one complete native page after the initial Tab is painted; all deferred Tabs share that response instead of requesting the page individually.
+* Keep incomplete responses out of page caches and let WP Fastest Cache store the complete normal URL under its existing visitor and invalidation rules.
+* Preserve WP Fastest Cache's native preload, native pagination, and the text-free loading animation.
+
+= 0.6.5 =
+* Show only an animation during deferred Tab loading, retaining screen-reader status and error/retry controls.
+* Use a CSS loading ring when a native spinner icon is unavailable, without changing native pagination settings.
+
+= 0.6.4 =
+* Fix deferred Tabs failing when cached pages and their responses use different combined or versioned script URLs.
+* Keep target Loop script rejection and native initialization without importing document scripts.
+
+= 0.6.3 =
+* Include normal signed-in frontend visits while preserving editor and preview exclusions, including TranslatePress.
+* Render the native first panel and selected panel before deferring other hidden cards.
+* Keep native document caching and omit the lazy script when no panels are deferred.
+
+= 0.6.2 =
+* Automatically load supported inactive Nested Tabs Loops on demand, without per-rule or global switches.
+* Preserve existing rules and skip the loader for ready content or fast responses; show it only while waiting.
+
+= 0.6.1 =
+* Use each Loop's Elementor spinner icon, color and responsive spacing during its first deferred tab load.
+* Respect an empty spinner setting and retain native pagination modes after loading.
+
+= 0.6.0 =
+* Opt-in on-demand rendering for inactive Nested Tabs post Loops, using native same-page requests.
+* Preserve initial empty-result and exact-total selection; unloaded panels are never treated as empty.
+* Preserve page/archive/language context, native pagination and supported card assets; unsupported groups render normally.
+* Keep transformed documents out of Elementor's document cache without changing saved cache settings.
+
+= 0.5.9 =
+* Apply configured rules and sorting to Related-source fallback queries in Loop Grid and Loop Carousel.
+* Capture the final rendered query for empty-result visibility, avoiding intermediate and helper-query results.
+* Restore outer REST context after nested callbacks and isolate composed-query caches by context segment and current term.
+* Keep posts with a missing sort field last even when they have other metadata.
+
+= 0.5.8 =
+* Rename the Tools menu entry to Loop Query ID and update its settings shortcut and usage instructions.
+
+= 0.5.7 =
+* Rename the public plugin name to Loop Query ID Rules for Elementor.
+* Retain the existing installation identifiers and saved Query ID rules for upgrades.
+
+= 0.5.6 =
+* Apply existing Query ID rules to Elementor Loop Carousel as well as Loop Grid, including taxonomy Term IDs, ACF/meta filters, sorting, and composition.
+* Capture Loop Carousel query results for the existing optional empty-result visibility behavior.
 
 = 0.5.5 =
 * Select the highest exact-total TAB whenever its Nested Tabs group contains an automatically hidden empty result, even when the current TAB is non-empty.

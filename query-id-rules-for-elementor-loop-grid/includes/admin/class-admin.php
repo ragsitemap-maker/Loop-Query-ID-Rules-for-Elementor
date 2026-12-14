@@ -26,7 +26,7 @@ class Admin {
 
 	public function plugin_action_links( $links ) {
 		$manage_url = admin_url( 'edit.php?post_type=' . Rule_Repository::POST_TYPE );
-		$manage     = '<a href="' . esc_url( $manage_url ) . '">' . esc_html__( 'Settings / Query ID Rules', 'query-id-rules-for-elementor-loop-grid' ) . '</a>';
+		$manage     = '<a href="' . esc_url( $manage_url ) . '">' . esc_html__( 'Settings / Loop Query ID', 'query-id-rules-for-elementor-loop-grid' ) . '</a>';
 
 		array_unshift( $links, $manage );
 		return $links;
@@ -119,7 +119,7 @@ class Admin {
 			<button type="button" class="button" data-elgqr-generate><?php esc_html_e( 'Generate', 'query-id-rules-for-elementor-loop-grid' ); ?></button>
 			<button type="button" class="button" data-elgqr-copy><?php esc_html_e( 'Copy', 'query-id-rules-for-elementor-loop-grid' ); ?></button>
 		</div>
-		<p class="description"><?php esc_html_e( 'Paste this value into Loop Grid → Query → Query ID. It is made unique automatically when saved.', 'query-id-rules-for-elementor-loop-grid' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Paste this value into Loop Grid or Loop Carousel → Query → Query ID. It is made unique automatically when saved.', 'query-id-rules-for-elementor-loop-grid' ); ?></p>
 		<?php
 	}
 
@@ -155,7 +155,7 @@ class Admin {
 			<input id="elgqr-empty-target-selector" class="widefat code" type="text" name="elgqr[empty_result][target_selector]" value="<?php echo esc_attr( $empty_result['target_selector'] ); ?>" placeholder=".my-empty-tab">
 		</p>
 		<p class="description">
-			<?php esc_html_e( 'Leave the selector empty to automatically hide the Elementor Nested Tabs button whose panel contains this Loop Grid. Enter a selector only when another element should be hidden. The rule runs after Elementor finishes the initial query.', 'query-id-rules-for-elementor-loop-grid' ); ?>
+			<?php esc_html_e( 'Leave the selector empty to automatically hide the Elementor Nested Tabs button whose panel contains this Loop Grid or Loop Carousel. Enter a selector only when another element should be hidden. The rule runs after Elementor finishes the initial query.', 'query-id-rules-for-elementor-loop-grid' ); ?>
 		</p>
 		<?php
 	}
@@ -163,8 +163,8 @@ class Admin {
 	public function render_post_attributes( $post ) {
 		$rule = $this->repository->get( $post->ID );
 		?>
-		<p><strong><?php esc_html_e( 'Loop Grid post type', 'query-id-rules-for-elementor-loop-grid' ); ?></strong></p>
-		<p class="description"><?php esc_html_e( 'Leave all unchecked to preserve the Post Type selected in Elementor Loop Grid.', 'query-id-rules-for-elementor-loop-grid' ); ?></p>
+		<p><strong><?php esc_html_e( 'Loop post type', 'query-id-rules-for-elementor-loop-grid' ); ?></strong></p>
+		<p class="description"><?php esc_html_e( 'Leave all unchecked to preserve the Post Type selected in Elementor Loop Grid or Loop Carousel.', 'query-id-rules-for-elementor-loop-grid' ); ?></p>
 		<div class="elgqr-post-types elgqr-post-types--side">
 			<?php foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $post_type ) : ?>
 				<?php if ( 'attachment' === $post_type->name ) { continue; } ?>

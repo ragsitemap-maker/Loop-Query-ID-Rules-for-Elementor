@@ -5,3 +5,12 @@ local-docs/
 .loop-engineering/
 .DS_Store
 Thumbs.db
+/.docs/
+/.changed-projects/
+/.product-workspace/.packages/
+/package-history/
+/release-operations/
+/references/
+/.reference-pluging/
+/.audit-output/
+.env*
